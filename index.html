@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тестирование студентов</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {font-family: Arial; background: #f2f2f2; margin:0; padding:0;}
+header {background:#2c3e50; color:white; padding:20px; text-align:center;}
+.container {max-width:600px; margin:auto; padding:20px;}
+.question {background:white; padding:15px; border-radius:8px; margin-bottom:15px;}
+.correct {background: #d4edda;} /* подсветка правильного ответа */
+button {width:100%; padding:12px; background:#3498db; color:white; border:none; border-radius:6px; font-size:16px; cursor:pointer;}
+button:hover {background:#2980b9;}
+#result {text-align:center; font-size:20px; margin-top:20px;}
+#timer {font-size:18px; color:red; text-align:center; margin-bottom:15px;}
+label.name-label {display:block; margin-bottom:5px;}
+input.name-input {width:100%; padding:8px; margin-bottom:15px; border-radius:5px; border:1px solid #ccc;}
+table {width:100%; border-collapse: collapse; margin-top:20px;}
+th, td {border:1px solid #ccc; padding:8px; text-align:center;}
+th {background:#3498db; color:white;}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Онлайн тест</h1>
+    <p>Для студентов</p>
+</header>
+
+<div class="container">
+
+<!-- Поля для имени и фамилии -->
+<label class="name-label" for="firstName">Имя:</label>
+<input class="name-input" type="text" id="firstName" placeholder="Введите имя">
+
+<label class="name-label" for="lastName">Фамилия:</label>
+<input class="name-input" type="text" id="lastName" placeholder="Введите фамилию">
+
+<div id="timer">Время: 05:00</div>
+
+<div class="question">
+<p><b>1. HTML — это?</b></p>
+<label><input type="radio" name="q1" value="1" data-points="0" data-correct="false"> Язык программирования</label><br>
+<label><input type="radio" name="q1" value="0" data-points="2" data-correct="true"> Язык разметки</label><br>
+<label><input type="radio" name="q1" value="1" data-points="0" data-correct="false"> База данных</label>
+</div>
+
+<div class="question">
+<p><b>2. CSS используется для?</b></p>
+<label><input type="radio" name="q2" value="0" data-points="2" data-correct="true"> Оформления сайта</label><br>
+<label><input type="radio" name="q2" value="1" data-points="0" data-correct="false"> Хранения данных</label><br>
+<label><input type="radio" name="q2" value="1" data-points="0" data-correct="false"> Логики программы</label>
+</div>
+
+<div class="question">
+<p><b>3. JavaScript — это?</b></p>
+<label><input type="radio" name="q3" value="1" data-points="0" data-correct="false"> СУБД</label><br>
+<label><input type="radio" name="q3" value="0" data-points="2" data-correct="true"> Язык программирования</label><br>
+<label><input type="radio" name="q3" value="1" data-points="0" data-correct="false"> Текстовый редактор</label>
+</div>
+
+<button onclick="finishTest()">Завершить тест</button>
+
+<div id="result"></div>
+
+<!-- Таблица всех студентов -->
+<table id="studentsTable">
+    <thead>
+        <tr>
+            <th>Имя</th>
+            <th>Фамилия</th>
+            <th>Баллы</th>
+            <th>Оценка</th>
+        </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+
+</div>
+
+<script>
+// Таймер
+let timeLeft = 5 * 60; // 5 минут
+let timerInterval = setInterval(updateTimer, 1000);
+
+function updateTimer() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    document.getElementById("timer").textContent =
+        `Время: ${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+    if(timeLeft === 0) {
+        clearInterval(timerInterval);
+        alert("Время вышло! Тест завершен.");
+        finishTest();
+    } else {
+        timeLeft--;
+    }
+}
+
+// Завершение теста
+function finishTest() {
+    clearInterval(timerInterval);
+
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName = document.getElementById("lastName").value.trim();
+    if(firstName === "" || lastName === "") {
+        alert("Пожалуйста, введите имя и фамилию!");
+        return;
+    }
+
+    const answers = document.querySelectorAll('input[type=radio]');
+    let score = 0;
+    const checkedAnswers = document.querySelectorAll('input[type=radio]:checked');
+    checkedAnswers.forEach(ans => {
+        if(ans.value === "0") score += Number(ans.dataset.points);
+    });
+
+    let grade;
+    if(score >= 6) grade = 5;
+    else if(score >= 4) grade = 4;
+    else if(score >= 2) grade = 3;
+    else grade = 2;
+
+    document.getElementById("result").innerHTML =
+        `<b>Студент:</b> ${firstName} ${lastName}<br>` +
+        `Результат: <b>${score} баллов</b><br>` +
+        `Оценка: <b>${grade}</b>`;
+
+    // Блокируем все поля и подсвечиваем правильные ответы
+    answers.forEach(ans => {
+        ans.disabled = true;
+        if(ans.dataset.correct === "true") ans.parentElement.classList.add("correct");
+    });
+    document.getElementById("firstName").disabled = true;
+    document.getElementById("lastName").disabled = true;
+
+    // Добавляем результат в таблицу студентов
+    const tbody = document.getElementById("studentsTable").querySelector("tbody");
+    const row = tbody.insertRow();
+    row.insertCell(0).textContent = firstName;
+    row.insertCell(1).textContent = lastName;
+    row.insertCell(2).textContent = score;
+    row.insertCell(3).textContent = grade;
+}
+</script>
+
+</body>
+</html>
